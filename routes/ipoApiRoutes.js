@@ -6,6 +6,7 @@ const router = express.Router();
 
 router.post('/create', authenticateToken, createIpo);
 router.get('/get', authenticateToken, getIpo);
+router.get('/get/:id',authenticateToken, getIpo)
 router.put('/update/:id', authenticateToken, updateIpo);
 router.put('/update-status/:id', authenticateToken, updateIpoStatus);
 router.delete('/delete/:id', authenticateToken, deleteIpo);

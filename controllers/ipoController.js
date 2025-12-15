@@ -57,26 +57,63 @@ export const createIpo = async (req, res, next) => {
 
 
 export const getIpo = async (req, res, next) => {
-    try {
-        let ipos = await Ipo.find().sort({ issueOpenDate: 1 });
+  try {
+    const { id } = req.params;
 
-        if (!ipos || ipos.length === 0) {
-                const error = new Error("No IPO records found");
-                error.status = 404;
-                return next(error);
-        }
+    // 👉 SINGLE IPO DETAIL
+    if (id) {
+      const ipo = await Ipo.findById(id);
 
-        const updatedIPOs = ipos.map(ipo => ({
-            ...ipo.toObject(),
-            status: getStatus(ipo.issueOpenDate, ipo.issueCloseDate, ipo.listingDate)
-        }));
+      if (!ipo) {
+        return sendResponse(res, 404, false, "IPO not found");
+      }
 
-        return sendResponse(res, 200, true, "IPO fetched successfully", updatedIPOs);
+      const updatedIPO = {
+        ...ipo.toObject(),
+        status: getStatus(
+          ipo.issueOpenDate,
+          ipo.issueCloseDate,
+          ipo.listingDate
+        ),
+      };
+
+      return sendResponse(
+        res,
+        200,
+        true,
+        "IPO fetched successfully",
+        updatedIPO
+      );
     }
-    catch (error) {
-        return sendResponse(res, 500, false, "Error fetching IPO", error.message);
+
+    // 👉 ALL IPOs
+    const ipos = await Ipo.find().sort({ issueOpenDate: 1 });
+
+    if (!ipos.length) {
+      return sendResponse(res, 404, false, "No IPO records found");
     }
-}
+
+    const updatedIPOs = ipos.map((ipo) => ({
+      ...ipo.toObject(),
+      status: getStatus(
+        ipo.issueOpenDate,
+        ipo.issueCloseDate,
+        ipo.listingDate
+      ),
+    }));
+
+    return sendResponse(
+      res,
+      200,
+      true,
+      "IPOs fetched successfully",
+      updatedIPOs
+    );
+  } catch (error) {
+    return sendResponse(res, 500, false, "Error fetching IPO", error.message);
+  }
+};
+
 
 export const updateIpoStatus = async (req, res, next) => {
     try {

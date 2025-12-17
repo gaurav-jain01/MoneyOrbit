@@ -51,8 +51,14 @@ export const createIpo = async (req, res, next) => {
         return sendResponse(res, 201, true, "IPO created successfully", ipo);
     }
     catch (error) {
-        return sendResponse(res, 500, false, "Error creating IPO", error.message);
-    }
+        return sendResponse(
+          res,
+          error.status || 500,
+          false,
+          error.message || "Error creating IPO"
+        );
+}
+
 }
 
 

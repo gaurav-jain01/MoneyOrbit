@@ -52,3 +52,8 @@ export const login = async (req, res) => {
       return sendResponse(res, 500, false, "Error logging in admin", error.message);
     }
   };
+
+
+export const logout = async (req, res) =>{
+  return sendResponse(res, 200, "session logout!");
+}
